@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz - Concentraciones Menores</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-image: url('https://media.licdn.com/dms/image/v2/C4E1BAQERqbKx1PGR-g/company-background_10000/company-background_10000/0/1584365980368/inter_american_university_of_puerto_rico_aguadilla_cover?e=2147483647&v=beta&t=CLyaBiEqwmUnkswqWpOJXpLieoMOMSnWEJH1mXrIX4E');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      backdrop-filter: blur(2px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      max-width: 800px;
+      width: 100%;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 10px;
+      background: #16b530;
+      color: white;
+      cursor: pointer;
+      font-size: 24px;
+    }
+
+    button:hover {
+      background: #e9e618;
+      color: black;
+    }
+
+    .restart {
+      background: #16b530;
+      color: white;
+    }
+
+    .restart:hover {
+      background: #e9e618;
+      color: black;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1 id="pregunta">Cargando...</h1>
+  <div id="contestacion"></div>
+  <div id="resultado"></div>
+</div>
+
+<script>
+
+const mapaResultados = {
+  menor1: {
+    titulo: "🧠 Biología",
+    descripcion: "La biología es tu pasión, te encanta entender cómo funcionan los organismos vivos y sus procesos.",
+    secuencial: "https://aguadilla.inter.edu/wp-content/uploads/2023/10/Biologia.pdf"
+  },
+  menor2: {
+    titulo: "📡 Seguridad de Redes",
+    descripcion: "Redes y monitoreo son tu fuerte, te gusta detectar amenazas en tiempo real.",
+    secuencial: "https://aguadilla.inter.edu/wp-content/uploads/2023/10/Seguridad-en-Redes.pdf"
+  },
+  menor3: {
+    titulo: "⚙️ Ingeniería Electrónica",
+    descripcion: "Ingeniería electrónica es tu pasión, te gusta construir y entender cómo funcionan las cosas a nivel hardware.",
+    secuencial: "https://aguadilla.inter.edu/wp-content/uploads/2023/10/Tecnologia-de-Ingenieria-Electronica.pdf"
+  },
+  menor4: {
+    titulo: "🔍 Microbiología",
+    descripcion: "La microbiología es tu pasión, te encanta estudiar los microorganismos y sus interacciones.",
+    secuencial: "https://aguadilla.inter.edu/wp-content/uploads/2023/10/Microbiologia.pdf"
+  }
+};
+
+let pregActual = 0;
+let deptActual = null;
+let etapa = "departmento";
+let puntuacion = {
+  menor1: 0,
+  menor2: 0,
+  menor3: 0,
+  menor4: 0
+};
+
+const opcionesDepartamentos = [
+  { texto: "Departamento de Ciencias y Tecnología", tipo: "ciencias" },
+  { texto: "Departamento de Educación y Humanidades", tipo: "educacion" },
+  { texto: "Departamento de Ciencias Económicas y Administrativas", tipo: "economia" },
+  { texto: "Departamento de Ciencias Sociales y de la Conducta", tipo: "sociales" }
+];
+
+const pregDepartamentos = {
+  ciencias: [
+    {
+      pregunta: "Te interesa trabajar con seres vivos?",
+      contestacion: [
+        { texto: "Lo detesto!", tipo: "menor2" },
+        { texto: "Lo amo!", tipo: "menor1" },
+        { texto: "Meh, me da igual en velda.", tipo: "menor4" },
+        { texto: "Depende de mi mood y vibes.", tipo: "menor3" }
+      ]
+    },
+    {
+      pregunta: "Como te manejas con dispositivos electrónicos?",
+      contestacion: [
+        { texto: "Nací con una tableta en mi mano.", tipo: "menor2" },
+        { texto: "Para mis tiempos, todo se hacía a mano y no a computadora.", tipo: "menor4" },
+        { texto: "Entiendo que mis habilidades son superficiales.", tipo: "menor1" },
+        { texto: "Mi papá es casi casi ingeniero.", tipo: "menor3" }
+      ]
+    },
+    {
+      pregunta: "¿La ciberseguridad te llama la atención?",
+      contestacion: [
+        { texto: "¿Con que se come eso? No, déjenme con mis animalitos.", tipo: "menor1" },
+        { texto: "Si deja billetes, sí.", tipo: "menor3" },
+        { texto: "Prefiero trabajar con microorganismos, no microchips.", tipo: "menor4" },
+        { texto: "La FBI aún no descubre mis crimenes...", tipo: "menor2" }
+      ]
+    }
+  ],
+  educacion: [
+    {
+      pregunta: "Primera pregunta?",
+      contestacion: [
+        { texto: "Respuesta 1", tipo: "menor1" },
+        { texto: "Respuesta 2", tipo: "menor2" },
+        { texto: "Respuesta 3", tipo: "menor3" },
+        { texto: "Respuesta 4", tipo: "menor4" }
+      ]
+    },
+    {
+      pregunta: "Segunda pregunta?",
+      contestacion: [
+        { texto: "Respuesta 1", tipo: "menor1" },
+        { texto: "Respuesta 2", tipo: "menor2" },
+        { texto: "Respuesta 3", tipo: "menor3" },
+        { texto: "Respuesta 4", tipo: "menor4" }
+      ]
+    },
+    {
+      pregunta: "Tercera pregunta?",
+      contestacion: [
+        { texto: "Respuesta 1", tipo: "menor1" },
+        { texto: "Respuesta 2", tipo: "menor2" },
+        { texto: "Respuesta 3", tipo: "menor3" },
+        { texto: "Respuesta 4", tipo: "menor4" }
+      ]
+    }
+  ],
+  economia: [
+    {
+      pregunta: "Primera pregunta?",
+      contestacion: [
+        { texto: "Respuesta 1", tipo: "menor1" },
+        { texto: "Respuesta 2", tipo: "menor2" },
+        { texto: "Respuesta 3", tipo: "menor3" },
+        { texto: "Respuesta 4", tipo: "menor4" }
+      ]
+    },
+    {
+      pregunta: "Segunda pregunta?",
+      contestacion: [
+        { texto: "Respuesta 1", tipo: "menor1" },
+        { texto: "Respuesta 2", tipo: "menor2" },
+        { texto: "Respuesta 3", tipo: "menor3" },
+        { texto: "Respuesta 4", tipo: "menor4" }
+      ]
+    },
+    {
+      pregunta: "Tercera pregunta?",
+      contestacion: [
+        { texto: "Respuesta 1", tipo: "menor1" },
+        { texto: "Respuesta 2", tipo: "menor2" },
+        { texto: "Respuesta 3", tipo: "menor3" },
+        { texto: "Respuesta 4", tipo: "menor4" }
+      ]
+    }
+  ],
+  sociales: [
+    {
+      pregunta: "Primera pregunta?",
+      contestacion: [
+        { texto: "Respuesta 1", tipo: "menor1" },
+        { texto: "Respuesta 2", tipo: "menor2" },
+        { texto: "Respuesta 3", tipo: "menor3" },
+        { texto: "Respuesta 4", tipo: "menor4" }
+      ]
+    },
+    {
+      pregunta: "Segunda pregunta?",
+      contestacion: [
+        { texto: "Respuesta 1", tipo: "menor1" },
+        { texto: "Respuesta 2", tipo: "menor2" },
+        { texto: "Respuesta 3", tipo: "menor3" },
+        { texto: "Respuesta 4", tipo: "menor4" }
+      ]
+    },
+    {
+      pregunta: "Tercera pregunta?",
+      contestacion: [
+        { texto: "Respuesta 1", tipo: "menor1" },
+        { texto: "Respuesta 2", tipo: "menor2" },
+        { texto: "Respuesta 3", tipo: "menor3" },
+        { texto: "Respuesta 4", tipo: "menor4" }
+      ]
+    }
+  ]
+};
+
+function cargarPregunta() {
+  if (etapa === "departmento") {
+    cargarDepartamento();
+    return;
+  }
+
+  const p = pregDepartamentos[deptActual][pregActual];
+  document.getElementById("pregunta").innerText = p.pregunta;
+
+  const contestacionDiv = document.getElementById("contestacion");
+  contestacionDiv.innerHTML = "";
+
+  p.contestacion.forEach(conts => {
+    const btn = document.createElement("button");
+    btn.innerText = conts.texto;
+    btn.onclick = () => manejarRespuesta(conts.tipo);
+    contestacionDiv.appendChild(btn);
+  });
+}
+
+function cargarDepartamento() {
+  document.getElementById("pregunta").innerText = "Seleccione un departamento para comenzar:";
+  const contestacionDiv = document.getElementById("contestacion");
+  contestacionDiv.innerHTML = "";
+
+  opcionesDepartamentos.forEach(dep => {
+    const btn = document.createElement("button");
+    btn.innerText = dep.texto;
+    btn.onclick = () => selecDepartamento(dep.tipo);
+    contestacionDiv.appendChild(btn);
+  });
+}
+
+function selecDepartamento(departmento) {
+  deptActual = departmento;
+  etapa = "quiz";
+  pregActual = 0;
+  document.getElementById("resultado").innerHTML = "";
+  cargarPregunta();
+}
+
+function manejarRespuesta(tipo) {
+  puntuacion[tipo]++;
+
+  const pregCont = pregDepartamentos[deptActual].length;
+  if (pregActual < pregCont - 1) {
+    pregActual++;
+    cargarPregunta();
+  } else {
+    mostrarResultado();
+  }
+}
+
+function mostrarResultado() {
+  const sortedKeys = Object.keys(puntuacion).sort((a, b) => puntuacion[b] - puntuacion[a]);
+  const topKeys = sortedKeys.slice(0, 2);
+
+  document.getElementById("pregunta").innerText = "Tus concentraciones recomendadas son:";
+  document.getElementById("contestacion").innerHTML = "";
+
+  const resultadoDiv = document.getElementById("resultado");
+  resultadoDiv.innerHTML = `
+    ${topKeys.map(key => `
+      <div>
+        <h3>${mapaResultados[key].titulo}</h3>
+        <p>${mapaResultados[key].descripcion}</p>
+        <a href="${mapaResultados[key].secuencial}" target="_blank">Secuencial</a>
+      </div>
+    `).join('')}
+    <button class="restart" onclick="restartQuiz()">Restart Quiz</button>
+  `;
+}
+
+function restartQuiz() {
+  pregActual = 0;
+  deptActual = null;
+  etapa = "departmento";
+  puntuacion = { menor1: 0, menor2: 0, menor3: 0, menor4: 0 };
+  document.getElementById("resultado").innerHTML = "";
+  cargarPregunta();
+}
+
+// Empieza el quiz
+cargarPregunta();
+</script>
+
+</body>
+</html>
